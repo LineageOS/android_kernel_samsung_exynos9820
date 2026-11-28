@@ -191,6 +191,7 @@ enum mfc_vb_flag {
 	MFC_FLAG_HDR_VIDEO_SIGNAL_TYPE	= 4,
 	MFC_FLAG_BLACKBAR_DETECT	= 5,
 	MFC_FLAG_HDR_PLUS		= 6,
+	MFC_FLAG_ENC_SRC_FAKE		= 27,
 	MFC_FLAG_CSD			= 29,
 	MFC_FLAG_EMPTY_DATA		= 30,
 	MFC_FLAG_LAST_FRAME		= 31,
@@ -1506,6 +1507,8 @@ struct mfc_enc {
 	unsigned int slice_size_bits;
 	unsigned int in_slice;
 	unsigned int buf_full;
+
+	int fake_src;
 
 	int stored_tag;
 	struct mfc_user_shared_handle sh_handle_svc;

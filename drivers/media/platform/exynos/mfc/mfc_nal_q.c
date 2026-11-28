@@ -17,6 +17,7 @@
 #include "mfc_pm.h"
 #include "mfc_reg_api.h"
 #include "mfc_hw_reg_api.h"
+#include "mfc_enc_param.h"
 
 #include "mfc_qos.h"
 #include "mfc_queue.h"
@@ -847,6 +848,11 @@ static int __mfc_nal_q_run_in_buf_enc(struct mfc_ctx *ctx, EncoderInputStr *pInS
 		}
 	}
 
+	if (mfc_check_vb_flag(src_mb, MFC_FLAG_ENC_SRC_FAKE)) {
+		enc->fake_src = 1;
+		mfc_debug(2, "[NALQ] src is fake\n");
+	}
+
 	/* HDR10+ sei meta */
 	index = src_mb->vb.vb2_buf.index;
 	if (MFC_FEATURE_SUPPORT(dev, dev->pdata->hdr10_plus)) {
@@ -1044,6 +1050,7 @@ static void __mfc_nal_q_handle_stream_input(struct mfc_ctx *ctx, EncoderOutputSt
 	struct mfc_buf *src_mb, *ref_mb;
 	dma_addr_t enc_addr[3] = { 0, 0, 0 };
 	struct mfc_raw_info *raw;
+	struct mfc_enc *enc = ctx->enc_priv;
 	int found_in_src_queue = 0;
 	unsigned int i;
 
@@ -1052,6 +1059,13 @@ static void __mfc_nal_q_handle_stream_input(struct mfc_ctx *ctx, EncoderOutputSt
 	__mfc_nal_q_get_enc_frame_buffer(ctx, &enc_addr[0], raw->num_planes, pOutStr);
 	if (enc_addr[0] == 0) {
 		mfc_debug(3, "[NALQ] no encoded src\n");
+
+		if (enc->fake_src && mfc_get_enc_bframe(ctx)) {
+			mfc_change_state(ctx, MFCINST_FINISHING);
+			enc->fake_src = 0;
+			mfc_debug(2, "[NALQ] clear fake_src and change to FINISHING\n");
+		}
+
 		goto move_buf;
 	}
 
