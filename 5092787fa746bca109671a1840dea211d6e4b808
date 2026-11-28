@@ -16,6 +16,23 @@
       "message": "?",
       "revId": "5092787fa746bca109671a1840dea211d6e4b808",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ae49b6a4_6c2fecf7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 35850
+      },
+      "writtenOn": "2026-11-28T15:57:30Z",
+      "side": 1,
+      "message": "https://github.com/ExtremeXT/android_kernel_samsung_s5e9925/commit/914c68686441c93f6954267dabef6c936ebb479f might suffice",
+      "revId": "5092787fa746bca109671a1840dea211d6e4b808",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
