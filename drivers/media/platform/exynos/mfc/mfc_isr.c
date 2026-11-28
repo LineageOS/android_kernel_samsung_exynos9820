@@ -842,6 +842,7 @@ static void __mfc_handle_stream_input(struct mfc_ctx *ctx)
 	struct mfc_raw_info *raw;
 	struct mfc_buf *ref_mb, *src_mb;
 	dma_addr_t enc_addr[3] = { 0, 0, 0 };
+	struct mfc_enc *enc = ctx->enc_priv;
 	int i, found_in_src_queue = 0;
 	unsigned int index;
 
@@ -850,6 +851,13 @@ static void __mfc_handle_stream_input(struct mfc_ctx *ctx)
 	mfc_get_enc_frame_buffer(ctx, &enc_addr[0], raw->num_planes);
 	if (enc_addr[0] == 0) {
 		mfc_debug(3, "no encoded src\n");
+
+		if (enc->fake_src && enc->params.num_b_frame) {
+			mfc_change_state(ctx, MFCINST_FINISHING);
+			enc->fake_src = 0;
+			mfc_debug(2, "clear fake_src and change to FINISHING\n");
+		}
+
 		goto move_buf;
 	}
 	for (i = 0; i < raw->num_planes; i++)
@@ -1340,6 +1348,7 @@ static inline int __mfc_nal_q_irq(struct mfc_dev *dev,
 {
 	int ret = -1;
 	unsigned int errcode;
+	int ctx_num;
 
 	nal_queue_handle *nal_q_handle = dev->nal_q_handle;
 	EncoderOutputStr *pOutStr;
@@ -1355,13 +1364,21 @@ static inline int __mfc_nal_q_irq(struct mfc_dev *dev,
 			mfc_err_dev("[NALQ] pOutStr is NULL\n");
 		}
 
+		ctx_num = nal_q_handle->nal_q_out_handle->nal_q_ctx;
+
 		if (nal_q_handle->nal_q_exception)
-			mfc_set_bit(nal_q_handle->nal_q_out_handle->nal_q_ctx,
-					&dev->work_bits);
+			mfc_set_bit(ctx_num, &dev->work_bits);
+
 		mfc_clear_int();
 
 		if (!nal_q_handle->nal_q_exception)
 			mfc_nal_q_clock_off(dev, nal_q_handle);
+
+		if (ctx_num < 0 || !dev->ctx[ctx_num]) {
+			mfc_err_dev("[NALQ] Can't find ctx in nal q\n");
+		} else {
+			mfc_set_bit(ctx_num, &dev->work_bits);
+		}
 
 		ret = 0;
 		break;
