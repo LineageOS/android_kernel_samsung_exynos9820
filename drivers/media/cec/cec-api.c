@@ -50,6 +50,7 @@ static unsigned int cec_poll(struct file *filp,
 	struct cec_adapter *adap = fh->adap;
 	unsigned int res = 0;
 
+	poll_wait(filp, &fh->wait, poll);
 	if (!devnode->registered)
 		return POLLERR | POLLHUP;
 	mutex_lock(&adap->lock);
@@ -60,7 +61,6 @@ static unsigned int cec_poll(struct file *filp,
 		res |= POLLIN | POLLRDNORM;
 	if (fh->total_queued_events)
 		res |= POLLPRI;
-	poll_wait(filp, &fh->wait, poll);
 	mutex_unlock(&adap->lock);
 	return res;
 }

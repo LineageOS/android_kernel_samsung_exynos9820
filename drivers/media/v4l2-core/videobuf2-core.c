@@ -2335,6 +2335,8 @@ unsigned int vb2_core_poll(struct vb2_queue *q, struct file *file,
 	if (q->is_output && !(req_events & (POLLOUT | POLLWRNORM)))
 		return 0;
 
+	poll_wait(file, &q->done_wq, wait);
+
 	/*
 	 * Start file I/O emulator only if streaming API has not been used yet.
 	 */
@@ -2386,8 +2388,6 @@ unsigned int vb2_core_poll(struct vb2_queue *q, struct file *file,
 		 */
 		if (q->last_buffer_dequeued)
 			return POLLIN | POLLRDNORM;
-
-		poll_wait(file, &q->done_wq, wait);
 	}
 
 	/*
